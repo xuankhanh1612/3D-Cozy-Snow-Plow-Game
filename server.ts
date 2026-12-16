@@ -36,12 +36,13 @@ function isAllowedWsOrigin(req: any): boolean {
     }
     const xfh = String(req?.headers?.["x-forwarded-host"] || "").split(",")[0].trim().toLowerCase();
     if (xfh && parsed.host.toLowerCase() === xfh) return true;
+    const hostHeader = String(req?.headers?.host || "").split(",")[0].trim().toLowerCase();
+    if ((h === "localhost" || h === "127.0.0.1") && hostHeader && parsed.host.toLowerCase() === hostHeader) {
+      return true;
+    }
     const isCloudRun = Boolean(process.env.K_SERVICE || appUrl);
     if (!isCloudRun && (h === "localhost" || h === "127.0.0.1")) return true;
-    if (!isCloudRun) {
-      const hostHeader = String(req?.headers?.host || "").split(",")[0].trim().toLowerCase();
-      if (hostHeader && parsed.host.toLowerCase() === hostHeader) return true;
-    }
+    if (!isCloudRun && hostHeader && parsed.host.toLowerCase() === hostHeader) return true;
     return h === "ai.studio" || h.endsWith(".ai.studio") || h === "aistudio.google.com";
   } catch {
     return false;
@@ -74,6 +75,7 @@ interface PlayerState {
 
 interface ClientSession {
   id: string;
+  tabId?: string;
   ws: WebSocket;
   roomCode: string;
   state: PlayerState;
@@ -166,13 +168,32 @@ function getOrCreateRoom(code: string): RoomState {
   return room;
 }
 
-function assignRequestedPilot(room: RoomState, requested?: number, clientId?: string): number {
+function assignRequestedPilot(
+  room: RoomState,
+  requested?: number,
+  clientId?: string,
+  explicitPilot = true
+): number {
   const target = typeof requested === 'number' && Number.isFinite(requested)
     ? ((Math.round(requested) % 4) + 4) % 4
     : 0;
 
-  // If another session in the room currently holds `target`, move that older session to a free slot
-  // so the active player ALWAYS gets the exact pilot they selected (e.g. Kon-Chan = 0).
+  if (!explicitPilot) {
+    const occupied = new Set<number>();
+    for (const [cid, session] of room.clients.entries()) {
+      if (cid !== clientId) {
+        occupied.add(session.state.pilotIdx);
+      }
+    }
+    if (!occupied.has(target)) return target;
+    for (let i = 0; i < 4; i++) {
+      if (!occupied.has(i)) return i;
+    }
+    return target;
+  }
+
+  // If another session in the room currently holds `target` and the user explicitly requested it,
+  // move that older session to a free slot.
   for (const [cid, session] of room.clients.entries()) {
     if (cid !== clientId && session.state.pilotIdx === target) {
       const occupied = new Set<number>([target]);
@@ -290,12 +311,15 @@ async function startServer() {
         const roomCode = sanitizeRoomCode(msg.roomCode || 'YUKI');
         const room = getOrCreateRoom(roomCode);
         const playerName = sanitizePlayerName(msg.playerName, room.clients.size);
+        const tabId = typeof msg.tabId === 'string' && msg.tabId.trim() ? msg.tabId.trim().slice(0, 32) : undefined;
 
-        // Evict any lingering ghost session from the same player (e.g. from a page reload before the old socket closed)
+        // Evict any lingering ghost session from the same tab/socket (e.g. from a page reload before the old socket closed)
         for (const [cid, existing] of Array.from(room.clients.entries())) {
+          const sameTab = Boolean(tabId && existing.tabId && existing.tabId === tabId);
+          const legacySameName = !tabId && !existing.tabId && existing.state.name === playerName;
           if (
             cid !== clientId &&
-            (existing.ws.readyState !== WebSocket.OPEN || existing.state.name === playerName)
+            (existing.ws.readyState !== WebSocket.OPEN || sameTab || legacySameName)
           ) {
             room.clients.delete(cid);
             try {
@@ -311,7 +335,13 @@ async function startServer() {
           room.loopCount = 1;
         }
 
-        const pilotIdx = assignRequestedPilot(room, typeof msg.preferredPilotIdx === 'number' ? msg.preferredPilotIdx : 0, clientId);
+        const explicitPilot = Boolean(msg.explicitPilot);
+        const pilotIdx = assignRequestedPilot(
+          room,
+          typeof msg.preferredPilotIdx === 'number' ? msg.preferredPilotIdx : 0,
+          clientId,
+          explicitPilot
+        );
         const spawn = DEFAULT_SPAWNS[pilotIdx] || DEFAULT_SPAWNS[0];
 
         const initialState: PlayerState = {
@@ -336,6 +366,7 @@ async function startServer() {
 
         currentSession = {
           id: clientId,
+          tabId,
           ws,
           roomCode: room.code,
           state: initialState,

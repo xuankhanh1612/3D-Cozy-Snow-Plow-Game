@@ -50,6 +50,11 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+body.is-software-gl * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 #canvas-container {
   position: fixed;
   inset: 0;
@@ -2099,12 +2104,14 @@ body.ui-hidden:not(.hud-hidden) #show-ui-pill:hover {
   display: flex;
 }
 .mp-card {
-  width: 480px;
+  width: 540px;
   max-width: 94vw;
-  background: rgba(16, 22, 36, 0.92);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: rgba(16, 22, 36, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 24px;
-  padding: 24px 26px;
+  padding: 22px 24px;
   color: var(--text-primary);
   box-shadow: 0 22px 64px rgba(0, 0, 0, 0.55);
   font-family: var(--font-cozy);
@@ -2135,12 +2142,58 @@ body.ui-hidden:not(.hud-hidden) #show-ui-pill:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 14px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(126, 255, 212, 0.28);
   border-radius: 16px;
-  padding: 12px 14px;
+  padding: 14px;
   margin-bottom: 14px;
+}
+.mp-qr-frame {
+  flex-shrink: 0;
+  width: 136px;
+  height: 136px;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+.mp-qr-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  border-radius: 6px;
+}
+.mp-room-info-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.mp-qr-hint {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.mp-invite-url-box {
+  font-family: monospace;
+  font-size: 10.5px;
+  color: #d8f3ff;
+  background: rgba(8, 12, 22, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 5px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: all;
+  -webkit-user-select: all;
 }
 .mp-code-label {
   font-size: 10px;
@@ -2159,6 +2212,109 @@ body.ui-hidden:not(.hud-hidden) #show-ui-pill:hover {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+/* Compact Floating QR Card on Desktop Start Screen */
+.start-qr-card {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 185;
+  pointer-events: auto;
+  width: 158px;
+  background: rgba(15, 20, 32, 0.72);
+  border: 1px solid rgba(126, 255, 212, 0.34);
+  border-radius: 18px;
+  padding: 10px 10px 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 12px 32px rgba(6, 10, 18, 0.38);
+  color: var(--text-primary);
+  text-align: center;
+}
+.start-qr-frame {
+  width: 124px;
+  height: 124px;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.start-qr-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  border-radius: 6px;
+}
+.start-qr-title {
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+.start-qr-sub {
+  font-size: 9.5px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+.start-qr-code-line {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #7effd4;
+}
+.start-qr-expand-btn {
+  cursor: pointer;
+  width: 100%;
+  background: rgba(126, 255, 212, 0.14);
+  border: 1px solid rgba(126, 255, 212, 0.42);
+  border-radius: 999px;
+  padding: 4px 8px;
+  color: #e8fff8;
+  font-family: var(--font-cozy);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  transition: background 0.16s ease;
+}
+.start-qr-expand-btn:hover {
+  background: rgba(126, 255, 212, 0.26);
+}
+.select-mobile-room-status {
+  display: none;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: #7effd4;
+}
+@media (max-width: 960px) {
+  .start-qr-card {
+    display: none !important;
+  }
+}
+@media (max-width: 560px) {
+  .mp-room-banner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .mp-room-info-col {
+    width: 100%;
+    align-items: center;
+    text-align: center;
+  }
+  .mp-banner-actions {
+    justify-content: center;
+  }
+  .mp-invite-url-box {
+    max-width: 100%;
+  }
 }
 .mp-btn {
   padding: 7px 12px;
@@ -2315,6 +2471,10 @@ body.ui-hidden:not(.hud-hidden) #show-ui-pill:hover {
   .select-header-banner .select-title {
     font-size: 18px;
     letter-spacing: 0.14em;
+  }
+
+  .select-mobile-room-status {
+    display: block !important;
   }
 
   .select-top-stack > .select-room-pill,
@@ -2732,6 +2892,7 @@ body.ui-hidden:not(.hud-hidden) #show-ui-pill:hover {
       <div class="select-header-banner">
         <div class="select-kicker">Choose Your Snow-Plow Pilot · [← / →] or Click to Preview</div>
         <div class="select-title">Cozy Plow</div>
+        <div class="select-mobile-room-status" id="start-mobile-room-status">Room YUKI · 1/4P</div>
       </div>
 
       <!-- Compact Room Code Bar Up Front in the Menu UI -->
@@ -2740,13 +2901,25 @@ body.ui-hidden:not(.hud-hidden) #show-ui-pill:hover {
         <span style="color:var(--text-secondary);font-size:10.5px;">Room</span>
         <span class="select-room-code-badge" id="start-current-code">YUKI</span>
         <span id="start-conn-status" style="font-size:10px;color:var(--soft-cyan);">1/4P</span>
+        <button class="select-room-mini-btn primary" id="start-qr-btn" type="button" title="Show QR Code for Mobile Players">QR Code</button>
         <button class="select-room-mini-btn primary" id="start-copy-invite-btn" type="button" title="Copy Invite Link for Friends">Copy Link</button>
         <button class="select-room-mini-btn" id="start-new-room-btn" type="button" title="Create New Private Room Code">New Code</button>
         <span class="select-room-sep">|</span>
-        <input class="select-room-mini-input" id="start-join-code-input" type="text" maxlength="8" placeholder="Join Code" />
+        <input class="select-room-mini-input" id="start-join-code-input" type="text" maxlength="8" placeholder="Join Code" aria-label="Join room code" />
         <button class="select-room-mini-btn primary" id="start-join-room-btn" type="button">Join →</button>
         <button class="select-room-mini-btn" id="start-open-mp-modal-btn" type="button" title="Edit Callsign &amp; View Room Roster [P]">Callsign / Roster</button>
       </div>
+    </div>
+
+    <!-- Desktop Corner QR Invite Card for Instant Phone Scanning -->
+    <div class="start-qr-card" id="start-qr-card" data-testid="start-qr-card">
+      <div class="start-qr-title">Join on Mobile</div>
+      <div class="start-qr-frame">
+        <img id="start-qr-img" data-testid="start-qr-img" alt="QR code to join game room on mobile" referrerpolicy="no-referrer" />
+      </div>
+      <div class="start-qr-code-line" id="start-qr-code">YUKI</div>
+      <div class="start-qr-sub">Scan camera to play together</div>
+      <button class="start-qr-expand-btn" id="start-qr-expand-btn" type="button">Enlarge QR</button>
     </div>
 
     <!-- Bottom Transparent Floating Dock: Pilot Pills, Ability Explainer & Begin Button -->
@@ -3104,13 +3277,20 @@ body.ui-hidden:not(.hud-hidden) #show-ui-pill:hover {
       </div>
 
       <div class="mp-room-banner">
-        <div style="text-align:left;">
-          <div class="mp-code-label">Current Room Code</div>
-          <div class="mp-code-badge" id="mp-current-code">YUKI</div>
+        <div class="mp-qr-frame">
+          <img id="mp-qr-img" data-testid="mp-qr-img" alt="Room invite QR code" referrerpolicy="no-referrer" />
         </div>
-        <div class="mp-banner-actions">
-          <button class="mp-btn primary" id="mp-copy-invite-btn" type="button">Copy Invite Link</button>
-          <button class="mp-btn" id="mp-new-room-btn" type="button">New Private Room</button>
+        <div class="mp-room-info-col">
+          <div>
+            <div class="mp-code-label">Current Room Code</div>
+            <div class="mp-code-badge" id="mp-current-code">YUKI</div>
+          </div>
+          <div class="mp-qr-hint">Scan QR code with a phone camera to join this room directly.</div>
+          <div class="mp-invite-url-box" id="mp-invite-url-text" title="Room Invite URL"></div>
+          <div class="mp-banner-actions">
+            <button class="mp-btn primary" id="mp-copy-invite-btn" type="button">Copy Invite Link</button>
+            <button class="mp-btn" id="mp-new-room-btn" type="button">New Private Room</button>
+          </div>
         </div>
       </div>
 
@@ -4133,15 +4313,33 @@ body.ui-hidden:not(.hud-hidden) #show-ui-pill:hover {
     const scene = new THREE.Scene();
     scene.background = null;
 
+    const isSoftwareGl = (() => {
+      try {
+        const probeCanvas = document.createElement('canvas');
+        const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+        if (!gl) return true;
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+        const gpu = String(gl.getParameter(param) || '');
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+      } catch (_e) {
+        return false;
+      }
+    })();
+    if (isSoftwareGl) {
+      document.body.classList.add('is-software-gl');
+    }
+
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 400);
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isSoftwareGl,
       alpha: true,
       preserveDrawingBuffer: true,
       powerPreference: 'high-performance'
     });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.domElement.id = 'game-canvas';
     document.body.insertBefore(renderer.domElement, document.body.firstChild);
 
@@ -12206,6 +12404,20 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
       localStorage.setItem('cozy_plow_callsign', savedPlayerName);
     } catch (_e) {}
 
+    const mpTabId = (() => {
+      try {
+        let id = sessionStorage.getItem('cozy_plow_tab_id');
+        if (!id) {
+          id = 'tab_' + Math.random().toString(36).slice(2, 10);
+          sessionStorage.setItem('cozy_plow_tab_id', id);
+        }
+        return id;
+      } catch (_e) {
+        return 'tab_' + Math.random().toString(36).slice(2, 10);
+      }
+    })();
+    let mpHasExplicitPilotSelection = false;
+
     const mpState = {
       ws: null,
       connected: false,
@@ -12236,6 +12448,8 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
     const mpJoinRoomBtnEl = document.getElementById('mp-join-room-btn');
     const mpRosterHeadingEl = document.getElementById('mp-roster-heading');
     const mpRoomPlayersListEl = document.getElementById('mp-room-players-list');
+    const mpQrImgEl = document.getElementById('mp-qr-img');
+    const mpInviteUrlTextEl = document.getElementById('mp-invite-url-text');
 
     // Start Screen Multiplayer Elements
     const startConnStatusEl = document.getElementById('start-conn-status');
@@ -12247,9 +12461,42 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
     const startJoinCodeInputEl = document.getElementById('start-join-code-input');
     const startJoinRoomBtnEl = document.getElementById('start-join-room-btn');
     const startRoomPlayersListEl = document.getElementById('start-room-players-list');
+    const startQrBtnEl = document.getElementById('start-qr-btn');
+    const startQrExpandBtnEl = document.getElementById('start-qr-expand-btn');
+    const startQrImgEl = document.getElementById('start-qr-img');
+    const startQrCodeEl = document.getElementById('start-qr-code');
+    const startMobileRoomStatusEl = document.getElementById('start-mobile-room-status');
 
     if (mpPlayerNameInputEl) mpPlayerNameInputEl.value = mpState.playerName;
     if (startPlayerNameInputEl) startPlayerNameInputEl.value = mpState.playerName;
+
+    function getRoomInviteUrl(code = mpState.roomCode) {
+      if (window.__cozyQr && typeof window.__cozyQr.buildRoomInviteUrl === 'function') {
+        return window.__cozyQr.buildRoomInviteUrl(window.location.href, code);
+      }
+      const inviteUrl = new URL(window.location.href);
+      inviteUrl.searchParams.delete('room');
+      inviteUrl.searchParams.delete('autostart');
+      inviteUrl.searchParams.set('invite', code);
+      return inviteUrl.toString();
+    }
+
+    function refreshRoomQrCodes() {
+      const inviteUrl = getRoomInviteUrl(mpState.roomCode);
+      if (startQrCodeEl) startQrCodeEl.textContent = mpState.roomCode;
+      if (mpInviteUrlTextEl) {
+        mpInviteUrlTextEl.textContent = inviteUrl;
+        mpInviteUrlTextEl.title = inviteUrl;
+      }
+      if (window.__cozyQr && typeof window.__cozyQr.renderRoomQrToImg === 'function') {
+        window.__cozyQr.renderRoomQrToImg(startQrImgEl, inviteUrl, 240);
+        window.__cozyQr.renderRoomQrToImg(mpQrImgEl, inviteUrl, 280);
+      }
+    }
+
+    window.addEventListener('cozy-qr-ready', () => {
+      refreshRoomQrCodes();
+    });
 
     window.__queueMpSnowCarve = function(x, y, z, r) {
       if (!mpState.connected || mpState.players.length <= 1) return;
@@ -12268,6 +12515,7 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
     }
 
     function mpSendPilotSelection(pilotIdx) {
+      mpHasExplicitPilotSelection = true;
       mpSend({
         type: 'player:select_pilot',
         pilotIdx,
@@ -12327,6 +12575,12 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
           ? `${pCount}/4P`
           : 'Offline';
       }
+      if (startMobileRoomStatusEl) {
+        startMobileRoomStatusEl.textContent = mpState.connected
+          ? `Room ${mpState.roomCode} · ${pCount}/4P`
+          : `Room ${mpState.roomCode} · Connecting...`;
+      }
+      refreshRoomQrCodes();
       const startLiveDotEl = document.getElementById('start-live-dot');
       if (startLiveDotEl) {
         startLiveDotEl.classList.toggle('offline', !mpState.connected);
@@ -12444,6 +12698,8 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
       mpSend({
         type: 'room:join',
         roomCode: cleanCode,
+        tabId: mpTabId,
+        explicitPilot: mpHasExplicitPilotSelection,
         playerName: mpState.playerName,
         preferredPilotIdx: activeRacerIdx,
         normal: player ? [player.normal.x, player.normal.y, player.normal.z] : undefined,
@@ -12489,6 +12745,10 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
           mpState.isHost = (msg.hostId === msg.clientId);
           mpState.players = Array.isArray(msg.players) ? msg.players : [];
 
+          if (typeof msg.assignedPilotIdx === 'number' && msg.assignedPilotIdx !== activeRacerIdx) {
+            selectPilot(msg.assignedPilotIdx, true);
+          }
+
           if (typeof msg.stageIndex === 'number' && typeof msg.loopCount === 'number') {
             if (msg.stageIndex !== stageIndex || msg.loopCount !== loopCount) {
               stageIndex = msg.stageIndex;
@@ -12522,6 +12782,10 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
           mpState.hostId = msg.hostId;
           mpState.isHost = (msg.hostId === mpState.clientId);
           mpState.players = Array.isArray(msg.players) ? msg.players : [];
+          const selfEntry = mpState.players.find((p) => p.id === mpState.clientId);
+          if (selfEntry && typeof selfEntry.pilotIdx === 'number' && selfEntry.pilotIdx !== activeRacerIdx) {
+            selectPilot(selfEntry.pilotIdx, true);
+          }
           updateMpTopPillAndRoster();
 
           if (msg.joinedPlayer && msg.joinedPlayer.id !== mpState.clientId) {
@@ -12769,6 +13033,7 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
         if (mobileHudSheetDom) mobileHudSheetDom.classList.remove('open');
         mpModalEl.classList.toggle('visible');
         renderMpModalRoster();
+        refreshRoomQrCodes();
       });
     }
     if (mpCloseBtnEl && mpModalEl) {
@@ -12778,11 +13043,9 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
     }
     if (mpCopyInviteBtnEl) {
       mpCopyInviteBtnEl.addEventListener('click', () => {
-        const inviteUrl = new URL(window.location.href);
-        inviteUrl.searchParams.delete('room');
-        inviteUrl.searchParams.set('invite', mpState.roomCode);
+        const inviteUrl = getRoomInviteUrl(mpState.roomCode);
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(inviteUrl.toString()).catch(() => {});
+          navigator.clipboard.writeText(inviteUrl).catch(() => {});
         }
         mpCopyInviteBtnEl.textContent = '✓ Invite Link Copied!';
         setTimeout(() => {
@@ -12954,22 +13217,30 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
       });
     }
 
-    const startOpenMpModalBtnEl = document.getElementById('start-open-mp-modal-btn');
-    if (startOpenMpModalBtnEl && mpModalEl) {
-      startOpenMpModalBtnEl.addEventListener('click', () => {
-        audio.init();
-        if (mobileSheetBackdropEl) mobileSheetBackdropEl.classList.remove('open');
+    const openQrModal = () => {
+      audio.init();
+      if (mobileSheetBackdropEl) mobileSheetBackdropEl.classList.remove('open');
+      if (mpModalEl) {
         mpModalEl.classList.add('visible');
         renderMpModalRoster();
-      });
+        refreshRoomQrCodes();
+      }
+    };
+    const startOpenMpModalBtnEl = document.getElementById('start-open-mp-modal-btn');
+    if (startOpenMpModalBtnEl && mpModalEl) {
+      startOpenMpModalBtnEl.addEventListener('click', openQrModal);
+    }
+    if (startQrBtnEl && mpModalEl) {
+      startQrBtnEl.addEventListener('click', openQrModal);
+    }
+    if (startQrExpandBtnEl && mpModalEl) {
+      startQrExpandBtnEl.addEventListener('click', openQrModal);
     }
     if (startCopyInviteBtnEl) {
       startCopyInviteBtnEl.addEventListener('click', () => {
-        const inviteUrl = new URL(window.location.href);
-        inviteUrl.searchParams.delete('room');
-        inviteUrl.searchParams.set('invite', mpState.roomCode);
+        const inviteUrl = getRoomInviteUrl(mpState.roomCode);
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(inviteUrl.toString()).catch(() => {});
+          navigator.clipboard.writeText(inviteUrl).catch(() => {});
         }
         startCopyInviteBtnEl.textContent = '✓ Copied!';
         setTimeout(() => {
@@ -13016,24 +13287,57 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
     }
 
     // Initialize Pilot 0 & Stage 1 Bosses after mpState is initialized
-    selectPilot(0);
+    selectPilot(0, true);
     spawnStageBosses(1, 1);
+    updateMpTopPillAndRoster();
 
     connectMultiplayerWebSocket();
 
-    // 60FPS Main Game Loop
+    if (mpUrlParams.get('autostart') === '1') {
+      startMatchCountdown();
+    }
+
+    // 60FPS Main Game Loop (paced with afterDraw on software WebGL)
     let lastFrameTime = performance.now();
     let totalElapsed = 0;
 
-    function animate(nowMs) {
-      requestAnimationFrame(animate);
+    function afterDraw(cb) {
+      const gl = renderer.getContext();
+      if (gl && typeof gl.fenceSync === 'function') {
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        const poll = () => {
+          const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+          if (state === gl.UNSIGNALED) {
+            window.setTimeout(poll, 5);
+          } else {
+            if (sync) gl.deleteSync(sync);
+            window.setTimeout(() => cb(performance.now()), 80);
+          }
+        };
+        window.setTimeout(poll, 5);
+      } else {
+        window.setTimeout(() => cb(performance.now()), 80);
+      }
+    }
 
-      const rawDt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameTime) * 0.001));
-      lastFrameTime = nowMs;
+    function scheduleNextFrame() {
+      if (isSoftwareGl) {
+        afterDraw(animate);
+      } else {
+        requestAnimationFrame(animate);
+      }
+    }
+
+    function animate(nowMs) {
+      const now = typeof nowMs === 'number' ? nowMs : performance.now();
+      const rawDt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) * 0.001));
+      lastFrameTime = now;
 
       if (hitstopTimer > 0) {
         hitstopTimer = Math.max(0, hitstopTimer - rawDt);
         renderer.render(scene, camera);
+        scheduleNextFrame();
         return;
       }
 
@@ -13079,9 +13383,11 @@ function updateCharacterAnimationSystem(racer, idx, dt, rawDt, elapsed) {
       updateHudAndLeaderboard(dt);
 
       renderer.render(scene, camera);
+      scheduleNextFrame();
     }
 
-    requestAnimationFrame(animate);
+    scheduleNextFrame();
   </script>
+  <script type="module" src="/src/qr.ts"></script>
 </body>
 </html>
